@@ -23,14 +23,18 @@
         {{ downloadError }}
       </p>
 
-      <div class="alpaca-canvas relative-position">
+      <div
+        class="alpaca-canvas relative-position"
+        role="img"
+        :aria-label="alpacaDescription"
+      >
         <img
           class="absolute alpaca-layer"
           style="left: 0; top: 0"
           v-for="(value, choice) in alpaca"
           :key="choice"
           :src="`${baseUrl}alpaca/${choice}/${value}.png`"
-          :alt="`Alpaca ${choice}: ${value}`"
+          alt=""
         />
       </div>
     </div>
@@ -42,7 +46,7 @@
           v-for="(value, choice) in configuration"
           :key="choice"
           @click="showStyles(choice)"
-          :label="choice"
+          :label="formatLabel(choice)"
           :color="choice === selectedChoiceName ? 'primary' : undefined"
           :aria-pressed="choice === selectedChoiceName"
           class="q-ma-xs"
@@ -50,12 +54,12 @@
       </div>
 
       <h2 class="text-h6 q-mt-md q-mb-sm">Style</h2>
-      <div role="group" :aria-label="`Select style for ${selectedChoiceName}`">
+      <div role="group" :aria-label="`Select style for ${formatLabel(selectedChoiceName)}`">
         <q-btn
           v-for="style in configuration[selectedChoiceName]"
           :key="style"
           @click="setStyle(style)"
-          :label="style"
+          :label="formatLabel(style)"
           :color="alpaca[selectedChoiceName] === style ? 'primary' : undefined"
           :aria-pressed="alpaca[selectedChoiceName] === style"
           class="q-ma-xs"
@@ -87,7 +91,7 @@ export default {
     const eyes = ["angry", "default", "naughty", "panda", "smart", "star"];
     const nose = ["default"];
     const mouth = ["astonished", "default", "eating", "laugh", "tongue"];
-    const accessories = ["default", "earings", "flower", "glasses", "headphone"];
+    const accessories = ["default", "earrings", "flower", "glasses", "headphone"];
 
     const configuration = {
       backgrounds, ears, leg, neck, hair, nose, eyes, mouth, accessories,
@@ -115,7 +119,19 @@ export default {
     };
   },
 
+  computed: {
+    alpacaDescription() {
+      const parts = Object.entries(this.alpaca)
+        .filter(([, value]) => value !== "default")
+        .map(([choice, value]) => `${this.formatLabel(choice)}: ${this.formatLabel(value)}`);
+      return parts.length ? `Alpaca with ${parts.join(", ")}` : "Alpaca with default style";
+    },
+  },
+
   methods: {
+    formatLabel(name) {
+      return name.replace(/-/g, " ");
+    },
     showStyles(choice) {
       this.selectedChoiceName = choice;
     },

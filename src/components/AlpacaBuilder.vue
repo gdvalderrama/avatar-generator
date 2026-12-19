@@ -32,7 +32,7 @@
         />
       </div>
 
-      <p v-if="downloadError" class="text-negative" role="alert">
+      <p v-if="downloadError" class="error-text" role="alert">
         {{ downloadError }}
       </p>
 
@@ -149,6 +149,10 @@ async function download() {
   .main-preview {
     max-width: min(500px, 40vh);
   }
+}
+
+.error-text {
+  color: var(--error-text);
 }
 
 .style-btn {

@@ -1,0 +1,10 @@
+body {
+  --page-background: #fff;
+  --error-text: #c10015;
+}
+
+body.body--dark {
+  --page-background: var(--q-dark-page);
+  /* #c10015 is under 3:1 on the dark page; this red gives 5.4:1. */
+  --error-text: #ef5350;
+}

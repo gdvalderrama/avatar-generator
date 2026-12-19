@@ -33,6 +33,21 @@ describe("useAlpaca", () => {
     const { description, selectLayer, setStyle } = useAlpaca();
     selectLayer("eyes");
     setStyle("star");
-    expect(description.value).toBe("Alpaca with backgrounds: blue50, eyes: star");
+    expect(description.value).toBe("Alpaca with background: blue 50, eyes: star");
+  });
+
+  it("reset goes back to the default styles", () => {
+    const { alpaca, randomize, reset } = useAlpaca({ random: () => 0.999 });
+    randomize();
+    reset();
+    expect({ ...alpaca }).toEqual(DEFAULT_STYLES);
+  });
+
+  it("urlsFor swaps one layer without changing the state", () => {
+    const { alpaca, urlsFor, layerUrls } = useAlpaca();
+    const urls = urlsFor({ hair: "curls" });
+    const hairIndex = LAYER_ORDER.indexOf("hair");
+    expect(urls[hairIndex]).not.toBe(layerUrls.value[hairIndex]);
+    expect(alpaca.hair).toBe("default");
   });
 });

@@ -36,7 +36,7 @@
         {{ downloadError }}
       </p>
 
-      <AlpacaPreview class="main-preview" :urls="layerUrls" :description="description" />
+      <AlpacaPreview class="main-preview" :urls="previewUrls" :description="previewDescription" />
     </div>
 
     <div class="col-12 col-md-6 q-mt-md-none q-mt-md">
@@ -78,6 +78,42 @@
           </div>
         </q-btn>
       </div>
+
+      <h2 class="text-h6 q-mt-md q-mb-sm">Your image</h2>
+      <p class="q-mb-sm">
+        Add a PNG with a transparent background to put on top of the alpaca.
+        It stays in your browser and is not saved in the link.
+      </p>
+      <input
+        ref="fileInput"
+        type="file"
+        class="hidden"
+        :accept="ACCEPTED_TYPES.join(',')"
+        @change="onFileChosen"
+      />
+      <div class="q-gutter-sm">
+        <q-btn
+          no-caps
+          icon="add_photo_alternate"
+          :label="customLayer.url.value ? 'Replace image' : 'Add image'"
+          color="primary"
+          @click="fileInput.click()"
+        />
+        <q-btn
+          v-if="customLayer.url.value"
+          no-caps
+          outline
+          icon="delete"
+          label="Remove image"
+          @click="customLayer.clear()"
+        />
+      </div>
+      <p v-if="customLayer.name.value" class="q-mt-sm">
+        Using {{ customLayer.name.value }}
+      </p>
+      <p v-if="customLayer.error.value" class="error-text q-mt-sm" role="alert">
+        {{ customLayer.error.value }}
+      </p>
     </div>
   </div>
 </template>
@@ -90,6 +126,7 @@ import { PICKER_ORDER, STYLES } from "../alpaca/layers.js";
 import { formatLayerName, formatStyleName } from "../alpaca/labels.js";
 import { mergeLayers, saveBlob } from "../alpaca/merge.js";
 import { useAlpaca } from "../composables/useAlpaca.js";
+import { ACCEPTED_TYPES, useCustomLayer } from "../composables/useCustomLayer.js";
 
 const {
   alpaca,
@@ -102,6 +139,23 @@ const {
   layerUrls,
   description,
 } = useAlpaca({ syncUrl: true });
+
+const customLayer = useCustomLayer();
+const fileInput = ref(null);
+
+async function onFileChosen(event) {
+  await customLayer.set(event.target.files?.[0]);
+  // Clear the input so choosing the same file again still fires change.
+  event.target.value = "";
+}
+
+// The user's image goes on top of the alpaca layers.
+const previewUrls = computed(() =>
+  customLayer.url.value ? [...layerUrls.value, customLayer.url.value] : layerUrls.value
+);
+const previewDescription = computed(() =>
+  customLayer.url.value ? `${description.value}, plus your image` : description.value
+);
 
 const $q = useQuasar();
 // Icons make the three action buttons too wide for one row on phones.
@@ -118,7 +172,7 @@ async function download() {
   downloading.value = true;
   downloadError.value = "";
   try {
-    saveBlob(await mergeLayers(layerUrls.value), "Alpaca.png");
+    saveBlob(await mergeLayers(previewUrls.value), "Alpaca.png");
   } catch (error) {
     console.error(error);
     downloadError.value = "Could not create the image. Please try again.";

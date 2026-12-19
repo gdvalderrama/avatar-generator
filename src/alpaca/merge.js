@@ -7,7 +7,7 @@ export function containRect(width, height, size) {
   return [(size - drawWidth) / 2, (size - drawHeight) / 2, drawWidth, drawHeight];
 }
 
-function loadImage(src) {
+export function loadImage(src) {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);

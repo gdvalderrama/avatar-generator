@@ -1,10 +1,21 @@
 body {
   --page-background: #fff;
   --error-text: #c10015;
+  --focus-ring: #1976d2;
 }
 
 body.body--dark {
   --page-background: var(--q-dark-page);
   /* #c10015 is under 3:1 on the dark page; this red gives 5.4:1. */
   --error-text: #ef5350;
+  --focus-ring: #90caf9;
+}
+
+/* Quasar only tints a focused button, which is hard to see. Keyboard
+   users get a clear outline; mouse clicks do not show it. !important is
+   needed because Quasar puts .no-outline (outline: 0 !important) on q-btn. */
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--focus-ring) !important;
+  outline-offset: 2px;
 }

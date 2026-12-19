@@ -30,6 +30,5 @@ npm run lint
 ```
 
 ### Deploy to GitHub Pages
-```
-npm run deploy
-```
+Every push to `main` runs `.github/workflows/deploy.yml`, which lints,
+builds, and publishes `dist` to the `gh-pages` branch.

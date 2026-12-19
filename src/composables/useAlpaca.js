@@ -1,8 +1,11 @@
-import { computed, reactive, ref } from "vue";
+import { computed, reactive, ref, watch } from "vue";
 import { DEFAULT_STYLES, LAYER_ORDER, STYLES, layerUrl } from "../alpaca/layers.js";
+import { decodeStyles, encodeStyles } from "../alpaca/urlState.js";
 import { formatLayerName, formatStyleName } from "../alpaca/labels.js";
 
-export function useAlpaca({ random = Math.random } = {}) {
+// With syncUrl, the styles load from the page URL and every change
+// updates it, so a reload keeps the alpaca and the link shares it.
+export function useAlpaca({ random = Math.random, syncUrl = false } = {}) {
   const alpaca = reactive({ ...DEFAULT_STYLES });
   const selectedLayer = ref(LAYER_ORDER[0]);
 
@@ -39,6 +42,15 @@ export function useAlpaca({ random = Math.random } = {}) {
     );
     return parts.length ? `Alpaca with ${parts.join(", ")}` : "Alpaca with default style";
   });
+
+  if (syncUrl) {
+    Object.assign(alpaca, decodeStyles(window.location.search));
+    watch(alpaca, () => {
+      const query = encodeStyles(alpaca);
+      const { pathname, hash } = window.location;
+      window.history.replaceState(null, "", `${pathname}${query ? `?${query}` : ""}${hash}`);
+    });
+  }
 
   return {
     alpaca,

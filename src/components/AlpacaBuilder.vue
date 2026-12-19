@@ -101,7 +101,7 @@ const {
   urlsFor,
   layerUrls,
   description,
-} = useAlpaca();
+} = useAlpaca({ syncUrl: true });
 
 const $q = useQuasar();
 // Icons make the three action buttons too wide for one row on phones.

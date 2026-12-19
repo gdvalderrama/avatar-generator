@@ -29,6 +29,11 @@ npm run preview
 npm run lint
 ```
 
+### Tests
+```
+npm test
+```
+
 ### Deploy to GitHub Pages
 Every push to `main` runs `.github/workflows/deploy.yml`, which lints,
-builds, and publishes `dist` to the `gh-pages` branch.
+tests, builds, and publishes `dist` to the `gh-pages` branch.

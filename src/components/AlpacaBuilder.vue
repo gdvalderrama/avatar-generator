@@ -33,7 +33,7 @@
           style="left: 0; top: 0"
           v-for="(value, choice) in alpaca"
           :key="choice"
-          :src="`${baseUrl}alpaca/${choice}/${value}.png`"
+          :src="layerUrl(choice, value)"
           alt=""
         />
       </div>
@@ -71,46 +71,26 @@
 
 <script>
 import mergeImages from "merge-images";
+import {
+  DEFAULT_STYLES,
+  LAYER_ORDER,
+  PICKER_ORDER,
+  STYLES,
+  layerUrl,
+} from "../alpaca/layers.js";
 
 export default {
   name: "AlpacaBuilder",
 
   data() {
-    const backgrounds = [
-      "blue50", "blue60", "blue70",
-      "darkblue30", "darkblue50", "darkblue70",
-      "green50", "green60", "green70",
-      "grey40", "grey70", "grey80",
-      "red50", "red60", "red70",
-      "yellow50", "yellow60", "yellow70",
-    ];
-    const ears = ["default", "tilt-backward", "tilt-forward"];
-    const leg = ["bubble-tea", "cookie", "default", "game-console", "tilt-backward", "tilt-forward"];
-    const neck = ["bend-backward", "bend-forward", "default", "thick"];
-    const hair = ["bang", "curls", "default", "elegant", "fancy", "quiff", "short"];
-    const eyes = ["angry", "default", "naughty", "panda", "smart", "star"];
-    const nose = ["default"];
-    const mouth = ["astonished", "default", "eating", "laugh", "tongue"];
-    const accessories = ["default", "earrings", "flower", "glasses", "headphone"];
-
-    const configuration = {
-      backgrounds, ears, leg, neck, hair, nose, eyes, mouth, accessories,
-    };
-
-    const alpaca = {
-      backgrounds: "blue50",
-      leg: "default",
-      ears: "default",
-      neck: "default",
-      nose: "default",
-      mouth: "default",
-      hair: "default",
-      eyes: "default",
-      accessories: "default",
-    };
+    const configuration = Object.fromEntries(
+      PICKER_ORDER.map((layer) => [layer, STYLES[layer]])
+    );
+    const alpaca = Object.fromEntries(
+      LAYER_ORDER.map((layer) => [layer, DEFAULT_STYLES[layer]])
+    );
 
     return {
-      baseUrl: import.meta.env.BASE_URL,
       configuration,
       alpaca,
       selectedChoiceName: "backgrounds",
@@ -129,6 +109,7 @@ export default {
   },
 
   methods: {
+    layerUrl,
     formatLabel(name) {
       return name.replace(/-/g, " ");
     },
@@ -150,7 +131,7 @@ export default {
       this.downloading = true;
       this.downloadError = "";
       const imageLayers = Object.entries(this.alpaca).map(
-        ([choice, value]) => `${this.baseUrl}alpaca/${choice}/${value}.png`
+        ([choice, value]) => layerUrl(choice, value)
       );
       try {
         const b64 = await mergeImages(imageLayers);

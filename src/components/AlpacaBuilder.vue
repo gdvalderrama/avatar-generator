@@ -15,8 +15,13 @@
           label="Download"
           color="secondary"
           aria-label="Download alpaca as image"
+          :loading="downloading"
         />
       </div>
+
+      <p v-if="downloadError" class="text-negative" role="alert">
+        {{ downloadError }}
+      </p>
 
       <div class="alpaca-canvas relative-position">
         <img
@@ -105,6 +110,8 @@ export default {
       configuration,
       alpaca,
       selectedChoiceName: "backgrounds",
+      downloading: false,
+      downloadError: "",
     };
   },
 
@@ -122,16 +129,25 @@ export default {
         ];
       }
     },
-    download() {
+    async download() {
+      if (this.downloading) return;
+      this.downloading = true;
+      this.downloadError = "";
       const imageLayers = Object.entries(this.alpaca).map(
         ([choice, value]) => `${this.baseUrl}alpaca/${choice}/${value}.png`
       );
-      mergeImages(imageLayers).then((b64) => {
+      try {
+        const b64 = await mergeImages(imageLayers);
         const a = document.createElement("a");
         a.href = b64;
         a.download = "Alpaca.png";
         a.click();
-      });
+      } catch (error) {
+        console.error(error);
+        this.downloadError = "Could not create the image. Please try again.";
+      } finally {
+        this.downloading = false;
+      }
     },
   },
 };

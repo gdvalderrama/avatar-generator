@@ -1,26 +1,32 @@
 <template>
   <div class="row text-center q-pa-md">
-    <div class="col-12 col-md-6">
-      <div class="q-pa-md q-gutter-sm">
+    <div class="col-12 col-md-6 preview-col">
+      <div class="q-py-sm q-gutter-sm">
         <q-btn
-          icon="shuffle"
+          :icon="showIcons ? 'shuffle' : undefined"
           @click="randomize"
           label="Randomize"
           color="secondary"
+          no-caps
+          padding="sm md"
           aria-label="Randomize alpaca"
         />
         <q-btn
-          icon="restart_alt"
+          :icon="showIcons ? 'restart_alt' : undefined"
           @click="reset"
           label="Reset"
           color="secondary"
+          no-caps
+          padding="sm md"
           aria-label="Reset alpaca to default"
         />
         <q-btn
-          icon="download"
+          :icon="showIcons ? 'download' : undefined"
           @click="download"
           label="Download"
           color="secondary"
+          no-caps
+          padding="sm md"
           aria-label="Download alpaca as image"
           :loading="downloading"
         />
@@ -33,7 +39,7 @@
       <AlpacaPreview class="main-preview" :urls="layerUrls" :description="description" />
     </div>
 
-    <div class="col-12 col-md-6 q-mt-md-none q-mt-xl">
+    <div class="col-12 col-md-6 q-mt-md-none q-mt-md">
       <h2 class="text-h6 q-mb-sm">Element</h2>
       <div role="group" aria-label="Select element">
         <q-btn
@@ -77,7 +83,8 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import { useQuasar } from "quasar";
 import AlpacaPreview from "./AlpacaPreview.vue";
 import { PICKER_ORDER, STYLES } from "../alpaca/layers.js";
 import { formatLayerName, formatStyleName } from "../alpaca/labels.js";
@@ -95,6 +102,10 @@ const {
   layerUrls,
   description,
 } = useAlpaca();
+
+const $q = useQuasar();
+// Icons make the three action buttons too wide for one row on phones.
+const showIcons = computed(() => $q.screen.gt.xs);
 
 // A layer with a single style has nothing to choose, so it gets no button.
 const pickerLayers = PICKER_ORDER.filter((layer) => STYLES[layer].length > 1);
@@ -121,6 +132,23 @@ async function download() {
 .main-preview {
   max-width: 500px;
   margin: 0 auto;
+}
+
+/* On narrow screens the picker sits below the preview. Keep the preview
+   in view while scrolling through styles, and make it small enough to
+   leave room for the buttons. Quasar's md breakpoint starts at 1024px. */
+@media (max-width: 1023.98px) {
+  .preview-col {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-bottom: 8px;
+    background: var(--page-background, #fff);
+  }
+
+  .main-preview {
+    max-width: min(500px, 40vh);
+  }
 }
 
 .style-btn {

@@ -1,11 +1,28 @@
 <template>
-  <header>
-    <h1 class="text-center text-h5 q-py-md">Design your alpaca!</h1>
+  <header class="relative-position">
+    <h1 class="text-center text-h5 q-py-md q-px-xl">Design your alpaca!</h1>
+    <q-btn
+      class="theme-toggle"
+      flat
+      round
+      :icon="isDark ? 'light_mode' : 'dark_mode'"
+      :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+      @click="toggle"
+    />
   </header>
 </template>
 
-<script>
-export default {
-  name: "HeaderTitle",
-};
+<script setup>
+import { useThemePreference } from "../composables/useThemePreference.js";
+
+const { isDark, toggle } = useThemePreference();
 </script>
+
+<style scoped>
+.theme-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+}
+</style>

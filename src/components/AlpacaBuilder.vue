@@ -1,153 +1,221 @@
 <template>
   <div class="row text-center q-pa-md">
-    <div class="col-12 col-md-6">
-      <div class="q-pa-md q-gutter-sm">
+    <div class="col-12 col-md-6 preview-col">
+      <div class="q-py-sm q-gutter-sm">
         <q-btn
-          icon="shuffle"
+          :icon="showIcons ? 'shuffle' : undefined"
           @click="randomize"
           label="Randomize"
           color="secondary"
+          no-caps
+          padding="sm md"
           aria-label="Randomize alpaca"
         />
         <q-btn
-          icon="download"
+          :icon="showIcons ? 'restart_alt' : undefined"
+          @click="reset"
+          label="Reset"
+          color="secondary"
+          no-caps
+          padding="sm md"
+          aria-label="Reset alpaca to default"
+        />
+        <q-btn
+          :icon="showIcons ? 'download' : undefined"
           @click="download"
           label="Download"
           color="secondary"
+          no-caps
+          padding="sm md"
           aria-label="Download alpaca as image"
+          :loading="downloading"
         />
       </div>
 
-      <div class="alpaca-canvas relative-position">
-        <img
-          class="absolute alpaca-layer"
-          style="left: 0; top: 0"
-          v-for="(value, choice) in alpaca"
-          :key="choice"
-          :src="`${baseUrl}alpaca/${choice}/${value}.png`"
-          :alt="`Alpaca ${choice}: ${value}`"
-        />
-      </div>
+      <p v-if="downloadError" class="error-text" role="alert">
+        {{ downloadError }}
+      </p>
+
+      <AlpacaPreview class="main-preview" :urls="previewUrls" :description="previewDescription" />
     </div>
 
-    <div class="col-12 col-md-6 q-mt-md-none q-mt-xl">
+    <div class="col-12 col-md-6 q-mt-md-none q-mt-md">
       <h2 class="text-h6 q-mb-sm">Element</h2>
       <div role="group" aria-label="Select element">
         <q-btn
-          v-for="(value, choice) in configuration"
-          :key="choice"
-          @click="showStyles(choice)"
-          :label="choice"
-          :color="choice === selectedChoiceName ? 'primary' : undefined"
-          :aria-pressed="choice === selectedChoiceName"
+          v-for="layer in pickerLayers"
+          :key="layer"
+          no-caps
+          @click="selectLayer(layer)"
+          :label="formatLayerName(layer)"
+          :color="layer === selectedLayer ? 'primary' : undefined"
+          :aria-pressed="layer === selectedLayer"
           class="q-ma-xs"
         />
       </div>
 
       <h2 class="text-h6 q-mt-md q-mb-sm">Style</h2>
-      <div role="group" :aria-label="`Select style for ${selectedChoiceName}`">
+      <div
+        role="group"
+        :aria-label="`Select style for ${formatLayerName(selectedLayer)}`"
+        class="row justify-center"
+      >
         <q-btn
-          v-for="style in configuration[selectedChoiceName]"
+          v-for="style in STYLES[selectedLayer]"
           :key="style"
+          no-caps
           @click="setStyle(style)"
-          :label="style"
-          :color="alpaca[selectedChoiceName] === style ? 'primary' : undefined"
-          :aria-pressed="alpaca[selectedChoiceName] === style"
-          class="q-ma-xs"
+          :color="alpaca[selectedLayer] === style ? 'primary' : undefined"
+          :aria-pressed="alpaca[selectedLayer] === style"
+          class="q-ma-xs style-btn"
+        >
+          <div class="column items-center no-wrap">
+            <AlpacaPreview
+              class="style-thumb"
+              :urls="urlsFor({ [selectedLayer]: style })"
+            />
+            <span class="q-mt-xs">{{ formatStyleName(selectedLayer, style) }}</span>
+          </div>
+        </q-btn>
+      </div>
+
+      <h2 class="text-h6 q-mt-md q-mb-sm">Your image</h2>
+      <p class="q-mb-sm">
+        Add a PNG with a transparent background to put on top of the alpaca.
+        It stays in your browser and is not saved in the link.
+      </p>
+      <input
+        ref="fileInput"
+        type="file"
+        class="hidden"
+        :accept="ACCEPTED_TYPES.join(',')"
+        @change="onFileChosen"
+      />
+      <div class="q-gutter-sm">
+        <q-btn
+          no-caps
+          icon="add_photo_alternate"
+          :label="customLayer.url.value ? 'Replace image' : 'Add image'"
+          color="primary"
+          @click="fileInput.click()"
+        />
+        <q-btn
+          v-if="customLayer.url.value"
+          no-caps
+          outline
+          icon="delete"
+          label="Remove image"
+          @click="customLayer.clear()"
         />
       </div>
+      <p v-if="customLayer.name.value" class="q-mt-sm">
+        Using {{ customLayer.name.value }}
+      </p>
+      <p v-if="customLayer.error.value" class="error-text q-mt-sm" role="alert">
+        {{ customLayer.error.value }}
+      </p>
     </div>
   </div>
 </template>
 
-<script>
-import mergeImages from "merge-images";
+<script setup>
+import { computed, ref } from "vue";
+import { useQuasar } from "quasar";
+import AlpacaPreview from "./AlpacaPreview.vue";
+import { PICKER_ORDER, STYLES } from "../alpaca/layers.js";
+import { formatLayerName, formatStyleName } from "../alpaca/labels.js";
+import { mergeLayers, saveBlob } from "../alpaca/merge.js";
+import { useAlpaca } from "../composables/useAlpaca.js";
+import { ACCEPTED_TYPES, useCustomLayer } from "../composables/useCustomLayer.js";
 
-export default {
-  name: "AlpacaBuilder",
+const {
+  alpaca,
+  selectedLayer,
+  selectLayer,
+  setStyle,
+  randomize,
+  reset,
+  urlsFor,
+  layerUrls,
+  description,
+} = useAlpaca({ syncUrl: true });
 
-  data() {
-    const backgrounds = [
-      "blue50", "blue60", "blue70",
-      "darkblue30", "darkblue50", "darkblue70",
-      "green50", "green60", "green70",
-      "grey40", "grey70", "grey80",
-      "red50", "red60", "red70",
-      "yellow50", "yellow60", "yellow70",
-    ];
-    const ears = ["default", "tilt-backward", "tilt-forward"];
-    const leg = ["bubble-tea", "cookie", "default", "game-console", "tilt-backward", "tilt-forward"];
-    const neck = ["bend-backward", "bend-forward", "default", "thick"];
-    const hair = ["bang", "curls", "default", "elegant", "fancy", "quiff", "short"];
-    const eyes = ["angry", "default", "naughty", "panda", "smart", "star"];
-    const nose = ["default"];
-    const mouth = ["astonished", "default", "eating", "laugh", "tongue"];
-    const accessories = ["default", "earings", "flower", "glasses", "headphone"];
+const customLayer = useCustomLayer();
+const fileInput = ref(null);
 
-    const configuration = {
-      backgrounds, ears, leg, neck, hair, nose, eyes, mouth, accessories,
-    };
+async function onFileChosen(event) {
+  await customLayer.set(event.target.files?.[0]);
+  // Clear the input so choosing the same file again still fires change.
+  event.target.value = "";
+}
 
-    const alpaca = {
-      backgrounds: "blue50",
-      leg: "default",
-      ears: "default",
-      neck: "default",
-      nose: "default",
-      mouth: "default",
-      hair: "default",
-      eyes: "default",
-      accessories: "default",
-    };
+// The user's image goes on top of the alpaca layers.
+const previewUrls = computed(() =>
+  customLayer.url.value ? [...layerUrls.value, customLayer.url.value] : layerUrls.value
+);
+const previewDescription = computed(() =>
+  customLayer.url.value ? `${description.value}, plus your image` : description.value
+);
 
-    return {
-      baseUrl: import.meta.env.BASE_URL,
-      configuration,
-      alpaca,
-      selectedChoiceName: "backgrounds",
-    };
-  },
+const $q = useQuasar();
+// Icons make the three action buttons too wide for one row on phones.
+const showIcons = computed(() => $q.screen.gt.xs);
 
-  methods: {
-    showStyles(choice) {
-      this.selectedChoiceName = choice;
-    },
-    setStyle(style) {
-      this.alpaca[this.selectedChoiceName] = style;
-    },
-    randomize() {
-      for (const key in this.configuration) {
-        this.alpaca[key] = this.configuration[key][
-          Math.floor(Math.random() * this.configuration[key].length)
-        ];
-      }
-    },
-    download() {
-      const imageLayers = Object.entries(this.alpaca).map(
-        ([choice, value]) => `${this.baseUrl}alpaca/${choice}/${value}.png`
-      );
-      mergeImages(imageLayers).then((b64) => {
-        const a = document.createElement("a");
-        a.href = b64;
-        a.download = "Alpaca.png";
-        a.click();
-      });
-    },
-  },
-};
+// A layer with a single style has nothing to choose, so it gets no button.
+const pickerLayers = PICKER_ORDER.filter((layer) => STYLES[layer].length > 1);
+
+const downloading = ref(false);
+const downloadError = ref("");
+
+async function download() {
+  if (downloading.value) return;
+  downloading.value = true;
+  downloadError.value = "";
+  try {
+    saveBlob(await mergeLayers(previewUrls.value), "Alpaca.png");
+  } catch (error) {
+    console.error(error);
+    downloadError.value = "Could not create the image. Please try again.";
+  } finally {
+    downloading.value = false;
+  }
+}
 </script>
 
 <style scoped>
-.alpaca-canvas {
-  width: 100%;
+.main-preview {
   max-width: 500px;
-  aspect-ratio: 1;
   margin: 0 auto;
 }
 
-.alpaca-layer {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+/* On narrow screens the picker sits below the preview. Keep the preview
+   in view while scrolling through styles, and make it small enough to
+   leave room for the buttons. Quasar's md breakpoint starts at 1024px. */
+@media (max-width: 1023.98px) {
+  .preview-col {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-bottom: 8px;
+    background: var(--page-background, #fff);
+  }
+
+  .main-preview {
+    max-width: min(500px, 40vh);
+  }
+}
+
+.error-text {
+  color: var(--error-text);
+}
+
+.style-btn {
+  width: 96px;
+}
+
+.style-thumb {
+  width: 64px;
+  border-radius: 4px;
+  overflow: hidden;
 }
 </style>

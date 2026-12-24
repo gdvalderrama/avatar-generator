@@ -1,17 +1,11 @@
 <template>
   <HeaderTitle />
-  <AlpacaBuilder />
+  <main>
+    <AlpacaBuilder />
+  </main>
 </template>
 
-<script>
+<script setup>
 import HeaderTitle from "./components/HeaderTitle.vue";
 import AlpacaBuilder from "./components/AlpacaBuilder.vue";
-
-export default {
-  name: "App",
-  components: {
-    HeaderTitle,
-    AlpacaBuilder,
-  },
-};
 </script>

@@ -201,7 +201,7 @@ async function download() {
   }
 
   .main-preview {
-    max-width: min(500px, 40vh);
+    max-width: min(500px, 30vh);
   }
 }
 

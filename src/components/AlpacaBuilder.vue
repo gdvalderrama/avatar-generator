@@ -108,7 +108,7 @@
           @click="customLayer.clear()"
         />
       </div>
-      <p v-if="customLayer.name.value" class="q-mt-sm">
+      <p v-if="customLayer.name.value" class="q-mt-sm file-name">
         Using {{ customLayer.name.value }}
       </p>
       <p v-if="customLayer.error.value" class="error-text q-mt-sm" role="alert">
@@ -207,6 +207,12 @@ async function download() {
 
 .error-text {
   color: var(--error-text);
+}
+
+.file-name {
+  /* File names often have no spaces; let them wrap instead of
+     widening the page on phones. */
+  overflow-wrap: anywhere;
 }
 
 .style-btn {

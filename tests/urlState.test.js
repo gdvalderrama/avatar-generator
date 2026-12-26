@@ -26,6 +26,10 @@ describe("decodeStyles", () => {
     expect(decodeStyles("?hair=mohawk&tail=long&eyes=star")).toEqual({ eyes: "star" });
   });
 
+  it("maps the removed quiff hair to fancy, which had the same image", () => {
+    expect(decodeStyles("?hair=quiff")).toEqual({ hair: "fancy" });
+  });
+
   it("round-trips with encodeStyles", () => {
     const styles = { ...DEFAULT_STYLES, leg: "cookie", accessories: "glasses" };
     expect({ ...DEFAULT_STYLES, ...decodeStyles(encodeStyles(styles)) }).toEqual(styles);

@@ -74,7 +74,7 @@
               class="style-thumb"
               :urls="urlsFor({ [selectedLayer]: style })"
             />
-            <span class="q-mt-xs">{{ formatStyleName(selectedLayer, style) }}</span>
+            <span class="q-mt-xs style-label">{{ formatStyleName(selectedLayer, style) }}</span>
           </div>
         </q-btn>
       </div>
@@ -108,7 +108,7 @@
           @click="customLayer.clear()"
         />
       </div>
-      <p v-if="customLayer.name.value" class="q-mt-sm">
+      <p v-if="customLayer.name.value" class="q-mt-sm file-name">
         Using {{ customLayer.name.value }}
       </p>
       <p v-if="customLayer.error.value" class="error-text q-mt-sm" role="alert">
@@ -201,7 +201,7 @@ async function download() {
   }
 
   .main-preview {
-    max-width: min(500px, 40vh);
+    max-width: min(500px, 30vh);
   }
 }
 
@@ -209,8 +209,23 @@ async function download() {
   color: var(--error-text);
 }
 
+.file-name {
+  /* File names often have no spaces; let them wrap instead of
+     widening the page on phones. */
+  overflow-wrap: anywhere;
+}
+
 .style-btn {
   width: 96px;
+}
+
+.style-label {
+  /* Room for two lines, so a long name such as "Dark blue 30" does
+     not make its button taller than the others. */
+  line-height: 1.25;
+  min-height: 2.5em;
+  display: flex;
+  align-items: center;
 }
 
 .style-thumb {

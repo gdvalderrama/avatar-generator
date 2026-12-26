@@ -74,7 +74,7 @@
               class="style-thumb"
               :urls="urlsFor({ [selectedLayer]: style })"
             />
-            <span class="q-mt-xs">{{ formatStyleName(selectedLayer, style) }}</span>
+            <span class="q-mt-xs style-label">{{ formatStyleName(selectedLayer, style) }}</span>
           </div>
         </q-btn>
       </div>
@@ -217,6 +217,15 @@ async function download() {
 
 .style-btn {
   width: 96px;
+}
+
+.style-label {
+  /* Room for two lines, so a long name such as "Dark blue 30" does
+     not make its button taller than the others. */
+  line-height: 1.25;
+  min-height: 2.5em;
+  display: flex;
+  align-items: center;
 }
 
 .style-thumb {

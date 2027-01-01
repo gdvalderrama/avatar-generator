@@ -86,4 +86,33 @@ describe("AlpacaBuilder", () => {
     await flushPromises();
     expect(window.location.search).toBe("?hair=curls");
   });
+
+  describe("element picker", () => {
+    const desktopWidth = window.innerWidth;
+
+    // Quasar's Screen plugin updates on a resize event, after a 16 ms debounce.
+    async function setWidth(width) {
+      window.innerWidth = width;
+      window.dispatchEvent(new Event("resize"));
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+
+    afterEach(async () => {
+      await setWidth(desktopWidth);
+    });
+
+    it("sits in the right column on wide screens", async () => {
+      await setWidth(1280);
+      const wrapper = mountBuilder();
+      expect(wrapper.find(".preview-col [aria-label='Select element']").exists()).toBe(false);
+      expect(wrapper.findAll("[aria-label='Select element']")).toHaveLength(1);
+    });
+
+    it("stays with the sticky preview on phones", async () => {
+      await setWidth(412);
+      const wrapper = mountBuilder();
+      expect(wrapper.find(".preview-col [aria-label='Select element']").exists()).toBe(true);
+      expect(wrapper.findAll("[aria-label='Select element']")).toHaveLength(1);
+    });
+  });
 });

@@ -99,6 +99,22 @@ describe("AlpacaBuilder", () => {
     expect(wrapper.find('[role="status"]').text()).toBe("Link copied.");
   });
 
+  it("offers Undo after Reset and brings the design back", async () => {
+    window.history.replaceState(null, "", "/?hair=curls");
+    const wrapper = mountBuilder();
+    expect(button(wrapper, "Undo")).toBeUndefined();
+
+    await button(wrapper, "Reset").trigger("click");
+    await flushPromises();
+    expect(window.location.search).toBe("");
+    expect(wrapper.find(".undo-line").text()).toContain("Reset to default.");
+
+    await button(wrapper, "Undo").trigger("click");
+    await flushPromises();
+    expect(window.location.search).toBe("?hair=curls");
+    expect(button(wrapper, "Undo")).toBeUndefined();
+  });
+
   it("names the download after the chosen styles", async () => {
     vi.mocked(mergeLayers).mockResolvedValue(new Blob(["png"]));
     const wrapper = mountBuilder();

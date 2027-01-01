@@ -3,6 +3,7 @@
     <div ref="previewColumn" class="col-12 col-md-6 preview-col">
       <div class="q-py-sm q-gutter-sm">
         <q-btn
+          ref="randomizeButton"
           :icon="showIcons ? matShuffle : undefined"
           @click="randomize"
           label="Randomize"
@@ -12,6 +13,7 @@
           aria-label="Randomize alpaca"
         />
         <q-btn
+          ref="resetButton"
           :icon="showIcons ? matRestartAlt : undefined"
           @click="reset"
           label="Reset"
@@ -48,6 +50,21 @@
         {{ shareLink.error.value }}
       </p>
       <p class="share-message" role="status">{{ shareLink.message.value }}</p>
+      <p class="undo-line" role="status">
+        <template v-if="lastAction">
+          {{ lastAction === "randomize" ? "Randomized." : "Reset to default." }}
+          <q-btn
+            outline
+            dense
+            no-caps
+            padding="xs sm"
+            class="q-ml-sm"
+            :icon="matUndo"
+            label="Undo"
+            @click="onUndo"
+          />
+        </template>
+      </p>
 
       <AlpacaPreview class="main-preview" :urls="previewUrls" :description="previewDescription" />
 
@@ -134,7 +151,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from "vue";
+import { computed, nextTick, ref } from "vue";
 import { useQuasar } from "quasar";
 import {
   matAddPhotoAlternate,
@@ -144,6 +161,7 @@ import {
   matRestartAlt,
   matShare,
   matShuffle,
+  matUndo,
 } from "@quasar/extras/material-icons";
 import AlpacaPreview from "./AlpacaPreview.vue";
 import LayerPicker from "./LayerPicker.vue";
@@ -161,10 +179,26 @@ const {
   setStyle,
   randomize,
   reset,
+  undo,
+  lastAction,
   urlsFor,
   layerUrls,
   description,
 } = useAlpaca({ syncUrl: true });
+
+const randomizeButton = ref(null);
+const resetButton = ref(null);
+
+// The Undo button goes away after the last undo. Put keyboard focus on
+// the button of the undone action so it is not lost.
+async function onUndo() {
+  const undone = lastAction.value;
+  undo();
+  if (lastAction.value) return;
+  await nextTick();
+  const target = undone === "reset" ? resetButton : randomizeButton;
+  target.value?.$el.focus();
+}
 
 const customLayer = useCustomLayer();
 const shareLink = useShareLink();
@@ -260,6 +294,14 @@ async function download() {
 
 .share-message:not(:empty) {
   margin-bottom: 8px;
+}
+
+.undo-line {
+  margin: 0 0 8px;
+}
+
+.undo-line:empty {
+  margin: 0;
 }
 
 .file-name {

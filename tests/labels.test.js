@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatLayerName, formatStyleName } from "../src/alpaca/labels.js";
+import { DEFAULT_STYLES } from "../src/alpaca/layers.js";
+import { downloadFileName, formatLayerName, formatStyleName } from "../src/alpaca/labels.js";
 
 describe("formatLayerName", () => {
   it("uses singular names for plural folders", () => {
@@ -22,5 +23,16 @@ describe("formatStyleName", () => {
   it("names the empty accessory None", () => {
     expect(formatStyleName("accessories", "default")).toBe("None");
     expect(formatStyleName("hair", "default")).toBe("Default");
+  });
+});
+
+describe("downloadFileName", () => {
+  it("is plain for the default alpaca", () => {
+    expect(downloadFileName(DEFAULT_STYLES)).toBe("alpaca.png");
+  });
+
+  it("lists the changed styles in draw order", () => {
+    const styles = { ...DEFAULT_STYLES, accessories: "glasses", backgrounds: "red60", hair: "curls" };
+    expect(downloadFileName(styles)).toBe("alpaca-red60-curls-glasses.png");
   });
 });

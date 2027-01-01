@@ -58,4 +58,53 @@ describe("useAlpaca", () => {
     expect(urls[hairIndex]).not.toBe(layerUrls.value[hairIndex]);
     expect(alpaca.hair).toBe("default");
   });
+
+  describe("undo", () => {
+    it("brings back the design from before Randomize", () => {
+      const { alpaca, selectLayer, setStyle, randomize, undo, lastAction } = useAlpaca({ random: () => 0.999 });
+      selectLayer("hair");
+      setStyle("curls");
+      const before = { ...alpaca };
+
+      randomize();
+      expect(lastAction.value).toBe("randomize");
+      expect({ ...alpaca }).not.toEqual(before);
+
+      undo();
+      expect({ ...alpaca }).toEqual(before);
+      expect(lastAction.value).toBeNull();
+    });
+
+    it("steps back through several changes, newest first", () => {
+      let value = 0;
+      const { alpaca, randomize, reset, undo, lastAction } = useAlpaca({ random: () => value });
+      value = 0.999;
+      randomize();
+      const randomized = { ...alpaca };
+      reset();
+      expect(lastAction.value).toBe("reset");
+
+      undo();
+      expect({ ...alpaca }).toEqual(randomized);
+      expect(lastAction.value).toBe("randomize");
+      undo();
+      expect({ ...alpaca }).toEqual(DEFAULT_STYLES);
+    });
+
+    it("keeps nothing to undo when a change does nothing", () => {
+      const { reset, lastAction } = useAlpaca();
+      reset();
+      expect(lastAction.value).toBeNull();
+    });
+
+    it("is cleared by choosing a style by hand, but not by choosing the current one", () => {
+      const { selectLayer, setStyle, randomize, lastAction } = useAlpaca({ random: () => 0.999 });
+      randomize();
+      selectLayer("hair");
+      setStyle(STYLES.hair.at(-1));
+      expect(lastAction.value).toBe("randomize");
+      setStyle("curls");
+      expect(lastAction.value).toBeNull();
+    });
+  });
 });

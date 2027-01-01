@@ -8,7 +8,7 @@
           label="Randomize"
           color="secondary"
           no-caps
-          padding="sm md"
+          padding="sm"
           aria-label="Randomize alpaca"
         />
         <q-btn
@@ -17,7 +17,7 @@
           label="Reset"
           color="secondary"
           no-caps
-          padding="sm md"
+          padding="sm"
           aria-label="Reset alpaca to default"
         />
         <q-btn
@@ -26,15 +26,28 @@
           label="Download"
           color="secondary"
           no-caps
-          padding="sm md"
+          padding="sm"
           aria-label="Download alpaca as image"
           :loading="downloading"
+        />
+        <q-btn
+          :icon="showIcons ? (shareLink.canShare ? matShare : matLink) : undefined"
+          @click="shareLink.share"
+          :label="shareLink.canShare ? 'Share' : 'Copy link'"
+          color="secondary"
+          no-caps
+          padding="sm"
+          :aria-label="shareLink.canShare ? 'Share link to this alpaca' : 'Copy link to this alpaca'"
         />
       </div>
 
       <p v-if="downloadError" class="error-text" role="alert">
         {{ downloadError }}
       </p>
+      <p v-if="shareLink.error.value" class="error-text" role="alert">
+        {{ shareLink.error.value }}
+      </p>
+      <p class="share-message" role="status">{{ shareLink.message.value }}</p>
 
       <AlpacaPreview class="main-preview" :urls="previewUrls" :description="previewDescription" />
 
@@ -127,7 +140,9 @@ import {
   matAddPhotoAlternate,
   matDelete,
   matDownload,
+  matLink,
   matRestartAlt,
+  matShare,
   matShuffle,
 } from "@quasar/extras/material-icons";
 import AlpacaPreview from "./AlpacaPreview.vue";
@@ -137,6 +152,7 @@ import { downloadFileName, formatLayerName, formatStyleName } from "../alpaca/la
 import { mergeLayers, saveBlob } from "../alpaca/merge.js";
 import { useAlpaca } from "../composables/useAlpaca.js";
 import { ACCEPTED_TYPES, useCustomLayer } from "../composables/useCustomLayer.js";
+import { useShareLink } from "../composables/useShareLink.js";
 
 const {
   alpaca,
@@ -151,6 +167,7 @@ const {
 } = useAlpaca({ syncUrl: true });
 
 const customLayer = useCustomLayer();
+const shareLink = useShareLink();
 const fileInput = ref(null);
 
 async function onFileChosen(event) {
@@ -233,6 +250,16 @@ async function download() {
 
 .error-text {
   color: var(--error-text);
+}
+
+/* Always in the page (not display: none), so screen readers announce
+   new text in it. It takes no room while empty. */
+.share-message {
+  margin: 0;
+}
+
+.share-message:not(:empty) {
+  margin-bottom: 8px;
 }
 
 .file-name {

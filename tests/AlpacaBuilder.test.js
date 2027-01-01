@@ -87,6 +87,18 @@ describe("AlpacaBuilder", () => {
     expect(window.location.search).toBe("?hair=curls");
   });
 
+  it("copies the page link and says so", async () => {
+    const writeText = vi.fn(async () => {});
+    Object.defineProperty(window.navigator, "clipboard", { value: { writeText }, configurable: true });
+    const wrapper = mountBuilder();
+    await button(wrapper, "Hair").trigger("click");
+    await button(wrapper, "Curls").trigger("click");
+    await button(wrapper, "Copy link").trigger("click");
+    await flushPromises();
+    expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/\?hair=curls$/));
+    expect(wrapper.find('[role="status"]').text()).toBe("Link copied.");
+  });
+
   it("names the download after the chosen styles", async () => {
     vi.mocked(mergeLayers).mockResolvedValue(new Blob(["png"]));
     const wrapper = mountBuilder();

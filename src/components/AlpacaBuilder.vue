@@ -1,6 +1,6 @@
 <template>
   <div class="row text-center q-pa-md">
-    <div class="col-12 col-md-6 preview-col">
+    <div ref="previewColumn" class="col-12 col-md-6 preview-col">
       <div class="q-py-sm q-gutter-sm">
         <q-btn
           :icon="showIcons ? matShuffle : undefined"
@@ -37,24 +37,26 @@
       </p>
 
       <AlpacaPreview class="main-preview" :urls="previewUrls" :description="previewDescription" />
+
+      <!-- On phones the element buttons stay in view with the preview, so
+           switching element does not need a scroll back to the top. -->
+      <LayerPicker
+        v-if="narrow"
+        class="q-mt-xs"
+        dense
+        :layers="pickerLayers"
+        :selected="selectedLayer"
+        @select="selectLayerFromStickyPicker"
+      />
     </div>
 
     <div class="col-12 col-md-6 q-mt-md-none q-mt-md">
-      <h2 class="text-h6 q-mb-sm">Element</h2>
-      <div role="group" aria-label="Select element">
-        <q-btn
-          v-for="layer in pickerLayers"
-          :key="layer"
-          no-caps
-          @click="selectLayer(layer)"
-          :label="formatLayerName(layer)"
-          :color="layer === selectedLayer ? 'primary' : undefined"
-          :aria-pressed="layer === selectedLayer"
-          class="q-ma-xs"
-        />
-      </div>
+      <template v-if="!narrow">
+        <h2 class="text-h6 q-mb-sm">Element</h2>
+        <LayerPicker :layers="pickerLayers" :selected="selectedLayer" @select="selectLayer" />
+      </template>
 
-      <h2 class="text-h6 q-mt-md q-mb-sm">Style</h2>
+      <h2 ref="styleHeading" class="text-h6 q-mb-sm" :class="{ 'q-mt-md': !narrow }">Style</h2>
       <div
         role="group"
         :aria-label="`Select style for ${formatLayerName(selectedLayer)}`"
@@ -129,6 +131,7 @@ import {
   matShuffle,
 } from "@quasar/extras/material-icons";
 import AlpacaPreview from "./AlpacaPreview.vue";
+import LayerPicker from "./LayerPicker.vue";
 import { PICKER_ORDER, STYLES } from "../alpaca/layers.js";
 import { formatLayerName, formatStyleName } from "../alpaca/labels.js";
 import { mergeLayers, saveBlob } from "../alpaca/merge.js";
@@ -167,6 +170,22 @@ const previewDescription = computed(() =>
 const $q = useQuasar();
 // Icons make the three action buttons too wide for one row on phones.
 const showIcons = computed(() => $q.screen.gt.xs);
+// Below Quasar's md breakpoint the picker sits under the sticky preview
+// (see the media query in the styles).
+const narrow = computed(() => $q.screen.lt.md);
+
+const previewColumn = ref(null);
+const styleHeading = ref(null);
+
+// After a scroll down the style list, a new element would open in the
+// middle of its list. Scroll back so the list starts just under the
+// sticky preview.
+function selectLayerFromStickyPicker(layer) {
+  selectLayer(layer);
+  const listTop =
+    styleHeading.value.getBoundingClientRect().top + window.scrollY - previewColumn.value.offsetHeight;
+  if (window.scrollY > listTop) window.scrollTo({ top: listTop });
+}
 
 // A layer with a single style has nothing to choose, so it gets no button.
 const pickerLayers = PICKER_ORDER.filter((layer) => STYLES[layer].length > 1);
@@ -208,7 +227,7 @@ async function download() {
   }
 
   .main-preview {
-    max-width: min(500px, 30vh);
+    max-width: min(500px, 25vh);
   }
 }
 

@@ -1,38 +1,43 @@
-import { computed } from "vue";
+import { ref } from "vue";
 import { useQuasar } from "quasar";
 
-const STORAGE_KEY = "avatar-generator-theme";
+// index.html reads the same key before the app loads; keep them the same.
+export const STORAGE_KEY = "avatar-generator-theme";
 
-function readSaved() {
+// "light", "dark", or "system" (follow the device setting; not stored).
+export function readSavedTheme() {
   try {
     const value = window.localStorage.getItem(STORAGE_KEY);
-    return value === "dark" || value === "light" ? value : null;
+    return value === "dark" || value === "light" ? value : "system";
   } catch {
-    return null;
+    return "system";
   }
 }
 
-function save(value) {
+function save(theme) {
   try {
-    window.localStorage.setItem(STORAGE_KEY, value);
+    if (theme === "system") window.localStorage.removeItem(STORAGE_KEY);
+    else window.localStorage.setItem(STORAGE_KEY, theme);
   } catch {
-    // Storage can be blocked (private mode); the toggle still works for this visit.
+    // Storage can be blocked (private mode); the choice still works for this visit.
   }
 }
 
-// Follows the system setting until the user picks a theme, then keeps it.
+// The value for Quasar's Dark plugin: true, false or "auto".
+export function darkSetting(theme) {
+  return theme === "system" ? "auto" : theme === "dark";
+}
+
 export function useThemePreference() {
   const $q = useQuasar();
-  const saved = readSaved();
-  if (saved) $q.dark.set(saved === "dark");
+  const theme = ref(readSavedTheme());
+  $q.dark.set(darkSetting(theme.value));
 
-  const isDark = computed(() => $q.dark.isActive);
-
-  function toggle() {
-    const next = !$q.dark.isActive;
-    $q.dark.set(next);
-    save(next ? "dark" : "light");
+  function setTheme(value) {
+    theme.value = value;
+    $q.dark.set(darkSetting(value));
+    save(value);
   }
 
-  return { isDark, toggle };
+  return { theme, setTheme };
 }

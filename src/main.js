@@ -6,7 +6,8 @@ import { Dark, Quasar } from 'quasar'
 // built-in icons (QSelect, QExpansionItem...), also pass an SVG iconSet.
 import 'quasar/src/css/index.sass'
 import './styles/app.css'
+import { darkSetting, readSavedTheme } from './composables/useThemePreference.js'
 
 createApp(App)
-  .use(Quasar, { plugins: { Dark }, config: { dark: 'auto' } })
+  .use(Quasar, { plugins: { Dark }, config: { dark: darkSetting(readSavedTheme()) } })
   .mount('#app')

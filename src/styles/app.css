@@ -2,6 +2,7 @@ body {
   --page-background: #fff;
   --error-text: #c10015;
   --focus-ring: #1976d2;
+  --active-text: #1976d2;
   /* Quasar sets a page color only in dark mode. Without this, light mode
      shows the browser's own canvas, which is dark in some browsers when
      the system is in dark mode, under dark text. */
@@ -13,13 +14,16 @@ body.body--dark {
   /* #c10015 is under 3:1 on the dark page; this red gives 5.4:1. */
   --error-text: #ef5350;
   --focus-ring: #90caf9;
+  /* #1976d2 is about 3.6:1 on the dark menu; this blue is over 9:1. */
+  --active-text: #90caf9;
 }
 
 /* Quasar only tints a focused button, which is hard to see. Keyboard
    users get a clear outline; mouse clicks do not show it. !important is
    needed because Quasar puts .no-outline (outline: 0 !important) on q-btn. */
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+.q-item:focus-visible {
   outline: 3px solid var(--focus-ring) !important;
   outline-offset: 2px;
 }

@@ -37,7 +37,9 @@ export function useAlpaca({ random = Math.random, syncUrl = false } = {}) {
   const layerUrls = computed(() => urlsFor());
 
   const description = computed(() => {
-    const parts = LAYER_ORDER.filter((layer) => alpaca[layer] !== "default").map(
+    // Same rule as the URL and the file name: only styles that differ from
+    // the default. The background default is "blue50", not "default".
+    const parts = LAYER_ORDER.filter((layer) => alpaca[layer] !== DEFAULT_STYLES[layer]).map(
       (layer) => `${formatLayerName(layer).toLowerCase()}: ${formatStyleName(layer, alpaca[layer]).toLowerCase()}`
     );
     return parts.length ? `Alpaca with ${parts.join(", ")}` : "Alpaca with default style";

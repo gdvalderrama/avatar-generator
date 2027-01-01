@@ -1,3 +1,5 @@
+import { DEFAULT_STYLES, LAYER_ORDER } from "./layers.js";
+
 const LAYER_NAMES = {
   backgrounds: "Background",
   leg: "Leg",
@@ -26,4 +28,13 @@ export function formatStyleName(layer, style) {
     .replace(/^darkblue/, "dark blue")
     .replace(/([a-z])(\d)/g, "$1 $2");
   return capitalize(words);
+}
+
+// File name for a download: the styles that differ from the default, in
+// draw order, so each design gets its own name. "alpaca-red60-curls-glasses.png"
+export function downloadFileName(styles) {
+  const changed = LAYER_ORDER.filter((layer) => styles[layer] !== DEFAULT_STYLES[layer]).map(
+    (layer) => styles[layer]
+  );
+  return `${["alpaca", ...changed].join("-")}.png`;
 }

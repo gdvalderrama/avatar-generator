@@ -44,7 +44,7 @@ describe("AlpacaBuilder", () => {
     const wrapper = mountBuilder();
     await button(wrapper, "Download").trigger("click");
     await flushPromises();
-    expect(saveBlob).toHaveBeenCalledWith(blob, "Alpaca.png");
+    expect(saveBlob).toHaveBeenCalledWith(blob, "alpaca.png");
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
   });
 
@@ -85,6 +85,16 @@ describe("AlpacaBuilder", () => {
     await button(wrapper, "Curls").trigger("click");
     await flushPromises();
     expect(window.location.search).toBe("?hair=curls");
+  });
+
+  it("names the download after the chosen styles", async () => {
+    vi.mocked(mergeLayers).mockResolvedValue(new Blob(["png"]));
+    const wrapper = mountBuilder();
+    await button(wrapper, "Hair").trigger("click");
+    await button(wrapper, "Curls").trigger("click");
+    await button(wrapper, "Download").trigger("click");
+    await flushPromises();
+    expect(saveBlob).toHaveBeenCalledWith(expect.any(Blob), "alpaca-curls.png");
   });
 
   describe("element picker", () => {

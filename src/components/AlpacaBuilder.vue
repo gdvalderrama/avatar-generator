@@ -133,7 +133,7 @@ import {
 import AlpacaPreview from "./AlpacaPreview.vue";
 import LayerPicker from "./LayerPicker.vue";
 import { PICKER_ORDER, STYLES } from "../alpaca/layers.js";
-import { formatLayerName, formatStyleName } from "../alpaca/labels.js";
+import { downloadFileName, formatLayerName, formatStyleName } from "../alpaca/labels.js";
 import { mergeLayers, saveBlob } from "../alpaca/merge.js";
 import { useAlpaca } from "../composables/useAlpaca.js";
 import { ACCEPTED_TYPES, useCustomLayer } from "../composables/useCustomLayer.js";
@@ -198,7 +198,7 @@ async function download() {
   downloading.value = true;
   downloadError.value = "";
   try {
-    saveBlob(await mergeLayers(previewUrls.value), "Alpaca.png");
+    saveBlob(await mergeLayers(previewUrls.value), downloadFileName(alpaca));
   } catch (error) {
     console.error(error);
     downloadError.value = "Could not create the image. Please try again.";

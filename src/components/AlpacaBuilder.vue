@@ -3,7 +3,7 @@
     <div class="col-12 col-md-6 preview-col">
       <div class="q-py-sm q-gutter-sm">
         <q-btn
-          :icon="showIcons ? 'shuffle' : undefined"
+          :icon="showIcons ? matShuffle : undefined"
           @click="randomize"
           label="Randomize"
           color="secondary"
@@ -12,7 +12,7 @@
           aria-label="Randomize alpaca"
         />
         <q-btn
-          :icon="showIcons ? 'restart_alt' : undefined"
+          :icon="showIcons ? matRestartAlt : undefined"
           @click="reset"
           label="Reset"
           color="secondary"
@@ -21,7 +21,7 @@
           aria-label="Reset alpaca to default"
         />
         <q-btn
-          :icon="showIcons ? 'download' : undefined"
+          :icon="showIcons ? matDownload : undefined"
           @click="download"
           label="Download"
           color="secondary"
@@ -94,7 +94,7 @@
       <div class="q-gutter-sm">
         <q-btn
           no-caps
-          icon="add_photo_alternate"
+          :icon="matAddPhotoAlternate"
           :label="customLayer.url.value ? 'Replace image' : 'Add image'"
           color="primary"
           @click="fileInput.click()"
@@ -103,7 +103,7 @@
           v-if="customLayer.url.value"
           no-caps
           outline
-          icon="delete"
+          :icon="matDelete"
           label="Remove image"
           @click="customLayer.clear()"
         />
@@ -121,6 +121,13 @@
 <script setup>
 import { computed, ref } from "vue";
 import { useQuasar } from "quasar";
+import {
+  matAddPhotoAlternate,
+  matDelete,
+  matDownload,
+  matRestartAlt,
+  matShuffle,
+} from "@quasar/extras/material-icons";
 import AlpacaPreview from "./AlpacaPreview.vue";
 import { PICKER_ORDER, STYLES } from "../alpaca/layers.js";
 import { formatLayerName, formatStyleName } from "../alpaca/labels.js";

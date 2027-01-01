@@ -5,7 +5,7 @@
       class="theme-toggle"
       flat
       round
-      :icon="isDark ? 'light_mode' : 'dark_mode'"
+      :icon="isDark ? matLightMode : matDarkMode"
       :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
       @click="toggle"
     />
@@ -13,6 +13,7 @@
 </template>
 
 <script setup>
+import { matDarkMode, matLightMode } from "@quasar/extras/material-icons";
 import { useThemePreference } from "../composables/useThemePreference.js";
 
 const { isDark, toggle } = useThemePreference();

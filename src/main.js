@@ -1,7 +1,9 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import { Dark, Quasar } from 'quasar'
-import '@quasar/extras/material-icons/material-icons.css'
+// No icon font: components import the SVG icons they use from
+// @quasar/extras/material-icons. If you add a Quasar component with
+// built-in icons (QSelect, QExpansionItem...), also pass an SVG iconSet.
 import 'quasar/src/css/index.sass'
 import './styles/app.css'
 

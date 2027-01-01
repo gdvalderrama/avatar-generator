@@ -29,6 +29,11 @@ describe("HeaderTitle theme toggle", () => {
     expect(window.localStorage.getItem(STORAGE_KEY)).toBe("dark");
   });
 
+  it("draws its icon as an inline SVG, not from the icon font", () => {
+    const toggle = mountHeader().find("button");
+    expect(toggle.find("svg").exists()).toBe(true);
+  });
+
   it("uses the saved theme on load", () => {
     window.localStorage.setItem(STORAGE_KEY, "dark");
     mountHeader();

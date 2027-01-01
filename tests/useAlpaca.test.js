@@ -33,7 +33,15 @@ describe("useAlpaca", () => {
     const { description, selectLayer, setStyle } = useAlpaca();
     selectLayer("eyes");
     setStyle("star");
-    expect(description.value).toBe("Alpaca with background: blue 50, eyes: star");
+    expect(description.value).toBe("Alpaca with eyes: star");
+  });
+
+  it("describes the default alpaca as default", () => {
+    const { description, selectLayer, setStyle } = useAlpaca();
+    expect(description.value).toBe("Alpaca with default style");
+    selectLayer("backgrounds");
+    setStyle("red60");
+    expect(description.value).toBe("Alpaca with background: red 60");
   });
 
   it("reset goes back to the default styles", () => {

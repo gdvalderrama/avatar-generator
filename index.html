@@ -18,6 +18,21 @@
     <title>Avatar Generator</title>
   </head>
   <body>
+    <script>
+      // Set the dark theme before the app loads, so it does not show a
+      // white page first. Same storage key as useThemePreference.js.
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem("avatar-generator-theme");
+        } catch (e) {
+          // Storage blocked: follow the system.
+        }
+        var dark = saved === "dark" ||
+          (saved !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.body.classList.add(dark ? "body--dark" : "body--light");
+      })();
+    </script>
     <noscript>
       <strong>This app needs JavaScript. Turn it on in your browser to use it.</strong>
     </noscript>
